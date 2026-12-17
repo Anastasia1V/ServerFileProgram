@@ -1,0 +1,65 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="ServerFileProgram.Client.Views.UploadWindow"
+    Title="Загрузка файла"
+    Width="620"
+    Height="700"
+    MinWidth="540"
+    MinHeight="620"
+    WindowStartupLocation="CenterOwner">
+    <ScrollViewer>
+        <StackPanel Margin="24" Spacing="10">
+            <TextBlock Text="Настройки загрузки"
+                       FontSize="22" FontWeight="SemiBold" />
+            <TextBlock Text="Исходный файл" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <TextBox x:Name="FilePathInput" Grid.Column="0"
+                         IsReadOnly="True" PlaceholderText="Файл не выбран" />
+                <Button Grid.Column="1" Content="Обзор…"
+                        Click="BrowseFileClicked" />
+            </Grid>
+            <TextBlock Text="Алгоритм шифрования" />
+            <ComboBox x:Name="AlgorithmBox" SelectedIndex="0"
+                      >
+                <ComboBoxItem Content="MAGENTA" />
+                <ComboBoxItem Content="RC6" />
+            </ComboBox>
+            <TextBlock Text="Длина ключа" />
+            <ComboBox x:Name="KeySizeBox" SelectedIndex="0">
+                <ComboBoxItem Content="16 байт (128 бит)" Tag="16" />
+                <ComboBoxItem Content="24 байта (192 бита)" Tag="24" />
+                <ComboBoxItem Content="32 байта (256 бит)" Tag="32" />
+            </ComboBox>
+            <TextBlock Text="Количество раундов" />
+            <TextBox x:Name="RoundsInput" Text="6" />
+            <TextBlock x:Name="RoundsInfo" Opacity="0.7"
+                       TextWrapping="Wrap">
+                Для MAGENTA число раундов определяется длиной ключа.
+            </TextBlock>
+            <TextBlock Text="Режим шифрования" />
+            <ComboBox x:Name="ModeBox" SelectedIndex="0">
+                <ComboBoxItem Content="ECB" />
+                <ComboBoxItem Content="CBC" />
+                <ComboBoxItem Content="PCBC" />
+                <ComboBoxItem Content="CFB" />
+                <ComboBoxItem Content="OFB" />
+                <ComboBoxItem Content="CTR" />
+                <ComboBoxItem Content="Random Delta" />
+            </ComboBox>
+            <TextBlock Text="Режим набивки" />
+            <ComboBox x:Name="PaddingBox" SelectedIndex="0">
+                <ComboBoxItem Content="Zeros" />
+                <ComboBoxItem Content="ANSI X.923" />
+                <ComboBoxItem Content="PKCS7" />
+                <ComboBoxItem Content="ISO 10126" />
+            </ComboBox>
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Grid.Column="0" Content="Загрузить файл"
+                        Click="UploadClicked" />
+                <Button Grid.Column="1" Content="Отмена"
+                        Click="CancelClicked" />
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

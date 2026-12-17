@@ -1,0 +1,28 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="ServerFileProgram.Client.Views.LoginView">
+    <Grid RowDefinitions="*,Auto,*" ColumnDefinitions="*,420,*">
+        <Border Grid.Row="1" Grid.Column="1" Padding="28"
+                CornerRadius="10" BorderThickness="1"
+                BorderBrush="{DynamicResource
+                    SystemControlForegroundBaseLowBrush}">
+            <StackPanel Spacing="14">
+                <TextBlock Text="Вход в аккаунт"
+                           FontSize="24" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Логин" />
+                <TextBox x:Name="LoginInput" PlaceholderText="Введите логин" />
+                <TextBlock Text="Пароль" />
+                <TextBox x:Name="PasswordInput" PasswordChar="●"
+                         PlaceholderText="Введите пароль" />
+                <Button Content="Войти" Click="LoginClicked"
+                        HorizontalAlignment="Stretch" />
+                <Button Content="Зарегистрироваться"
+                        Click="RegisterClicked"
+                        HorizontalAlignment="Stretch"
+                        Classes="accent" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

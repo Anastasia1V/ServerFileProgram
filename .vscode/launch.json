@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ServerFileProgram.Server",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "dotnet build solution",
+      "program": "${workspaceFolder}/ServerFileProgram.Server/bin/Debug/net10.0/ServerFileProgram.Server.dll",
+      "args": ["--urls", "http://localhost:5000"],
+      "cwd": "${workspaceFolder}/ServerFileProgram.Server",
+      "stopAtEntry": false,
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  ]
+}

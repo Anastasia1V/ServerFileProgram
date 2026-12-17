@@ -1,0 +1,37 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dotnet build solution",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "ServerFileProgram.slnx"],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "run server",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "ServerFileProgram.Server/ServerFileProgram.Server.csproj",
+        "--urls",
+        "http://localhost:5000"
+      ],
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "run client",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "run",
+        "--project",
+        "ServerFileProgram.Client/ServerFileProgram.Client.csproj"
+      ],
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

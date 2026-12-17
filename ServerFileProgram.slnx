@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="ServerFileProgram.Shared/ServerFileProgram.Shared.csproj" />
+  <Project Path="ServerFileProgram.Server/ServerFileProgram.Server.csproj" />
+  <Project Path="ServerFileProgram.Client/ServerFileProgram.Client.csproj" />
+  <Project Path="ServerFileProgram.Tests/ServerFileProgram.Tests.csproj" />
+</Solution>

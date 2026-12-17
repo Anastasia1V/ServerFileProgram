@@ -1,0 +1,81 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="ServerFileProgram.Client.Views.FilesView">
+    <DockPanel Margin="20" LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top" Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Grid.Column="0" Spacing="2">
+                    <TextBlock x:Name="WelcomeLabel" Text="Добро пожаловать!" FontSize="24"
+                               FontWeight="SemiBold" />
+                    <TextBlock x:Name="KeyFolderLabel"
+                               Opacity="0.7" TextWrapping="Wrap" />
+                    <TextBlock x:Name="DownloadFolderLabel"
+                               Opacity="0.7" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="Выйти"
+                        Click="LogoutClicked" VerticalAlignment="Center" />
+            </Grid>
+            <WrapPanel Orientation="Horizontal">
+                <Button Content="Загрузить файл" Click="UploadClicked"
+                        Margin="0,0,8,8" />
+                <Button Content="Скачать" Click="DownloadClicked"
+                        Margin="0,0,8,8" />
+                <Button Content="Удалить" Click="DeleteClicked"
+                        Margin="0,0,8,8" />
+                <Button Content="Изменить папку ключей"
+                        Click="ChangeFolderClicked" Margin="0,0,8,8" />
+                <Button Content="Изменить папку скачивания"
+                        Click="ChangeDownloadFolderClicked"
+                        Margin="0,0,8,8" />
+            </WrapPanel>
+        </StackPanel>
+        <Border BorderThickness="1" CornerRadius="6" Padding="8"
+                BorderBrush="{DynamicResource
+                    SystemControlForegroundBaseLowBrush}">
+            <ListBox x:Name="FilesList" ItemsSource="{Binding Files}"
+                     SelectedItem="{Binding SelectedFile, Mode=TwoWay}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border Padding="10" Margin="0,0,0,6"
+                                BorderThickness="0,0,0,1"
+                                BorderBrush="{DynamicResource
+                    SystemControlForegroundBaseLowBrush}">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="{Binding OriginalName}"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Opacity="0.8">
+                                    <Run Text="Размер файла:" />
+                                    <Run Text="{Binding OriginalSizeBytes}" />
+                                    <Run Text="байт,  " />
+                                    <Run Text="размер шифротекста: " />
+                                    <Run Text="{Binding CiphertextSizeBytes}" />
+                                    <Run Text="байт" />
+                                </TextBlock>
+                                <TextBlock Opacity="0.8">
+                                    <Run Text="Алгоритм:" />
+                                    <Run Text="{Binding Algorithm}" />
+                                    <Run Text=",   длина ключа:" />
+                                    <Run Text="{Binding KeySizeBytes}" />
+                                    <Run Text="байт,  количество раундов:" />
+                                    <Run Text="{Binding Rounds}" />
+                                </TextBlock>
+                                <TextBlock Opacity="0.8">
+                                    <Run Text="Режим шифрования:" />
+                                    <Run Text="{Binding CipherMode}" />
+                                    <Run Text=",   режим набивки:" />
+                                    <Run Text="{Binding PaddingMode}" />
+                                </TextBlock>
+                                <TextBlock Opacity="0.65" TextWrapping="Wrap">
+                                    <Run Text="Путь:" />
+                                    <Run Text="{Binding FilePath}" />
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </DockPanel>
+</UserControl>

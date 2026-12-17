@@ -1,0 +1,11 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="ServerFileProgram.Client.Views.MainWindow"
+    Title="Server File Program"
+    Width="920"
+    Height="680"
+    MinWidth="720"
+    MinHeight="520">
+    <ContentControl x:Name="PageHost" />
+</Window>
