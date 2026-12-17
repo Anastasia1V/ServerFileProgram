@@ -23,9 +23,11 @@
 - `ServerFileProgram.Tests` — модульные и интеграционные тесты.
 
 Подробное описание каждого исходного файла находится в
-[`docs/STRUCTURE.md`](docs/STRUCTURE.md). Контракты REST API описаны в
-[`docs/API.md`](docs/API.md), использованные источники — в
-[`docs/SOURCES.md`](docs/SOURCES.md).
+[`docs/STRUCTURE.md`](docs/STRUCTURE.md) - структура проекта,
+[`docs/API.md`](docs/API.md) - контракты REST API,
+[`docs/SOURCES.md`](docs/SOURCES.md) - использованные источники,
+[`docs/er.png`](docs/er.png) — ER-диаграмма базы данных.
+[`docs/structure.png`](docs/structure.png) — схема структуры проекта.
 
 ## Первичная настройка
 
@@ -159,6 +161,8 @@ docker compose down -v
 - `docs/API.md` — REST API;
 - `docs/SOURCES.md` — источники по алгоритмам и реализации;
 - `docs/STRUCTURE.md` — описание структуры каждого файла проекта.
+- `docs/er.png` — ER-диаграмма базы данных;
+- `docs/structure.png` — схема структуры проекта.
 
 ## Безопасность
 
