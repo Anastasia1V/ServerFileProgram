@@ -9,8 +9,6 @@ indent_size = 4
 trim_trailing_whitespace = true
 
 [*.cs]
-indent_style = space
-indent_size = 4
 max_line_length = 80
 csharp_new_line_before_open_brace = all
 csharp_prefer_braces = true:warning

@@ -1,57 +1,73 @@
 # Использованные источники
 
-## Алгоритмы
+## Алгоритмы шифрования
 
-1. Jacobson M.J., Huber K. The MAGENTA Block Cipher Algorithm.
-   Deutsche Telekom AG, 1998. — Спецификация MAGENTA: функции f, PE, T,
-   C, E^(3), F_y, Enc_K; раунды 6 (128/192 бит) и 8 (256 бит);
-   палиндромное свойство Dec_K(M) = V(Enc_K(V(M))).
-   Файл: docs/MAGENTA.pdf.
+1. Jacobson M. J., Huber K. The MAGENTA Block Cipher Algorithm.
+   Deutsche Telekom AG, 8 June 1998. — Спецификация MAGENTA.
+   Файл: `docs/MAGENTA.pdf`.
 
-2. Rivest R.L., Robshaw M.J.B., Sidney R., Yin Y.L. The RC6 Block Cipher.
-   Version 1.1, 1998. — Спецификация RC6: w=32, r=20 (AES-вариант),
-   b=16/24/32 байта; key schedule S[0..2r+3], P32=0xB7E15163,
-   Q32=0x9E3779B9; шифрование/расшифрование.
-   Файл: docs/RC6.pdf.
+2. Rivest R. L., Robshaw M. J. B., Sidney R., Yin Y. L.
+   The RC6 Block Cipher. Version 1.1, 20 August 1998. — Спецификация RC6.
+   Файл: `docs/RC6.pdf`.
 
-3. Krovetz T. RC6 and RC5 Test Vectors For Multiple Block Sizes.
-   IETF Internet-Draft draft-krovetz-rc6-rc5-vectors-00, 2018. —
-   Тест-вектор RC6-32/20/16 (key 000102…0F, plaintext 000102…0F,
-   ciphertext 3A96F9C7F6755CFE46F00E3DCD5D2A3C) для Rc6Tests.
-   https://www.ietf.org/archive/id/draft-krovetz-rc6-rc5-vectors-00.txt
+3. Krovetz T. RC6 and RC5 Test Vectors For Multiple Block Sizes
+   [Электронный ресурс]. — IETF Internet-Draft,
+   draft-krovetz-rc6-rc5-vectors-00, 11 April 2018. —
+   Раздел 3 содержит тестовые векторы RC6.
+   URL: https://www.ietf.org/archive/id/draft-krovetz-rc6-rc5-vectors-00.txt
+   (дата обращения: 18.12.2026).
 
-4. Roback E., Dworkin M. First Advanced Encryption Standard (AES)
-   Candidate Conference. J. Res. NIST 104 (1999). — Отчёт AES1:
-   MAGENTA и RC6 как кандидаты AES Round 1, их параметры (контекст).
-   https://csrc.nist.rip/encryption/aes/round1/conf1/j41ce-rob.pdf
-   (зеркало; оригинал — NIST).
+4. Hawkynt. MAGENTA [Электронный ресурс]. — Hawkynt Cipher Documentation. —
+   Содержит тестовые векторы MAGENTA.
+   URL: https://hawkynt.github.io/Cipher/docs/algorithms/block-ciphers/magenta.html
+   (дата обращения: 18.12.2026).
 
-5. NIST. AES Round 1 submission package для MAGENTA (файлы ecb_tbl.txt,
-   ecb_vk.txt и др.). — Тест-векторы MAGENTA (9 векторов: 5 для 128-бит,
-   2 для 192-бит, 2 для 256-бит), использованные в MagentaTests.
-   (Указать конкретный архив/файл; общая страница
-   csrc.nist.gov/projects/cryptographic-standards-and-guidelines —
-   контекст, а не источник этих файлов.)
+5. Dworkin M. Recommendation for Block Cipher Modes of Operation:
+   Methods and Techniques. — Gaithersburg : National Institute of
+   Standards and Technology, 2001. — (NIST Special Publication 800-38A).
+   — DOI 10.6028/NIST.SP.800-38A. — Описание режимов шифрования.
+   URL: https://csrc.nist.gov/pubs/sp/800/38/a/final
+   (дата обращения: 18.12.2026).
 
-## Пароли
+## Пароли и аутентификация
 
-6. OWASP. Password Storage Cheat Sheet. — PBKDF2-HMAC-SHA256:
-   600 000 итераций (recommended), соль, constant-time сравнение.
-   https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+6. OWASP Foundation. Password Storage Cheat Sheet [Электронный ресурс]. —
+   OWASP Cheat Sheet Series. — Рекомендации по безопасному хранению
+   паролей, в том числе использованию PBKDF2-HMAC-SHA256,
+   соли и достаточного количества итераций.
+   URL: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+   (дата обращения: 18.12.2026).
 
-7. Microsoft Learn. Rfc2898DeriveBytes.Pbkdf2. — API .NET для PBKDF2,
-   используемый в PasswordHasher.
-   https://learn.microsoft.com/dotnet/api/system.security.cryptography.rfc2898derivebytes.pbkdf2
+7. Microsoft. Rfc2898DeriveBytes.Pbkdf2 Method [Электронный ресурс]. —
+   Microsoft Learn. — Документация API .NET для получения ключа
+   с помощью PBKDF2.
+   URL: https://learn.microsoft.com/dotnet/api/system.security.cryptography.rfc2898derivebytes.pbkdf2
+   (дата обращения: 18.12.2026).
 
-## Стиль и платформа
+8. Jones M., Bradley J., Sakimura N. JSON Web Token (JWT)
+   [Электронный ресурс]. — Internet Engineering Task Force,
+   May 2015. — (RFC 7519). — DOI 10.17487/RFC7519.
+   — Формат токенов JWT, используемый для передачи данных
+   аутентификации и авторизации.
+   URL: https://www.rfc-editor.org/rfc/rfc7519
+   (дата обращения: 18.12.2026).
 
-8. Microsoft Learn. C# coding conventions. — Соглашения по стилю кода.
-   https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions
+## Архитектура и используемые технологии
 
-9. Avalonia UI. Документация. — XAML, IStorageProvider (OpenFolderPickerAsync,
-   SaveFilePickerAsync), Binding, ListBox, WrapPanel и т.д.
-   https://docs.avaloniaui.net/
+9. Avalonia UI. The MVVM pattern [Электронный ресурс]. —
+   Avalonia Documentation. — Разделение приложения на Model,
+   View и ViewModel, а также использование привязки данных.
+   URL: https://docs.avaloniaui.net/docs/fundamentals/the-mvvm-pattern
+   (дата обращения: 18.12.2026).
 
-10. Npgsql. Документация. — NpgsqlDataSource, NpgsqlCommand, NpgsqlDataReader,
-    NpgsqlDbType, PostgresException и т.д.
-    https://www.npgsql.org/doc/
+10. Microsoft. ASP.NET Core Minimal APIs [Электронный ресурс]. —
+    Microsoft Learn. — Документация по созданию HTTP API
+    с использованием Minimal APIs.
+    URL: https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis
+    (дата обращения: 18.12.2026).
+
+11. Npgsql. Basic Usage [Электронный ресурс]. —
+    Npgsql Documentation. — Документация по работе с PostgreSQL
+    через Npgsql: NpgsqlDataSource.
+    URL: https://www.npgsql.org/doc/basic-usage.html
+    (дата обращения: 18.12.2026).

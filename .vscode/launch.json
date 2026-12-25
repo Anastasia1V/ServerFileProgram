@@ -9,7 +9,6 @@
       "program": "${workspaceFolder}/ServerFileProgram.Server/bin/Debug/net10.0/ServerFileProgram.Server.dll",
       "args": ["--urls", "http://localhost:5000"],
       "cwd": "${workspaceFolder}/ServerFileProgram.Server",
-      "stopAtEntry": false,
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development"
       }

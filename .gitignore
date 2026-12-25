@@ -1,38 +1,27 @@
 # .NET build outputs
 **/bin/
 **/obj/
-.vs/
-.idea/
-[Bb]uild/
-[Dd]ebug/
-[Rr]elease/
-artifacts/
 
 # IDE and user files
+.vs/
+.idea/
 *.user
 *.suo
 *.userosscache
 *.sln.docstates
 *.rsuser
 *.sln.ide
-.vscode/.ropeproject/
 
-# Test and coverage output
+# Test output
 TestResults/
-coverage/
-coverage.*
-*.coverage
-*.coveragexml
 
-# Local configuration and secrets
-**/appsettings.Development.json
+# Local configuration
 .env
 
-# Client-side encryption keys and key folders
+# Client-side encryption keys
 *.key
 
-# Server file storage and local data
-ServerFileProgramData/
+# Server file storage
 **/ServerFileProgramData/
 
 # OS files
