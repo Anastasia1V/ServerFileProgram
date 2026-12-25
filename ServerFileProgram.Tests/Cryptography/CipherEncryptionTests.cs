@@ -20,25 +20,22 @@ public sealed class CipherEncryptionTests
         ModeType[] modes = Enum.GetValues<ModeType>();
         PaddingType[] paddings = Enum.GetValues<PaddingType>();
         byte[] plaintext = RandomNumberGenerator.GetBytes(77);
-
         foreach (AlgorithmType algorithm in algorithms)
         {
             foreach (int keySize in keySizes)
             {
-                int[] roundCounts = [20];
+                int[] roundCounts = [];
                 if (algorithm == AlgorithmType.Magenta)
                 {
                     roundCounts =
                     [
-                        FileCipherProcessor.GetMagentaRoundCount(
-                            keySize)
+                        FileCipherProcessor.GetMagentaRoundCount(keySize)
                     ];
                 }
                 else
                 {
                     roundCounts = rc6RoundCounts;
                 }
-
                 foreach (int rounds in roundCounts)
                 {
                     foreach (ModeType mode in modes)
@@ -48,25 +45,13 @@ public sealed class CipherEncryptionTests
                             byte[] key = RandomNumberGenerator.GetBytes(
                                 keySize);
                             FileCipherParameters parameters = new(
-                                algorithm,
-                                keySize,
-                                rounds,
-                                mode,
-                                padding);
-
+                                algorithm, keySize, rounds, mode, padding);
                             EncryptionResult encrypted =
                                 FileCipherProcessor.Encrypt(
-                                    plaintext,
-                                    key,
-                                    parameters);
-                            byte[] decrypted =
-                                FileCipherProcessor.Decrypt(
-                                    encrypted.Ciphertext,
-                                    key,
-                                    parameters,
-                                    encrypted.Iv,
-                                    plaintext.LongLength);
-
+                                    plaintext, key, parameters);
+                            byte[] decrypted = FileCipherProcessor.Decrypt(
+                                encrypted.Ciphertext, key, parameters,
+                                encrypted.Iv, plaintext.LongLength);
                             Assert.Equal(plaintext, decrypted);
                             CryptographicOperations.ZeroMemory(key);
                         }
@@ -99,50 +84,26 @@ public sealed class CipherEncryptionTests
         using CipherRc6 cipher = new();
         cipher.SetKey(new byte[16]);
         byte[] block = new byte[16];
-
         Assert.Throws<ArgumentNullException>(() =>
-            CipherModesProcessor.Encrypt(
-                block,
-                cipher,
-                ModeType.Cbc,
-                null));
+            CipherModesProcessor.Encrypt(block, cipher, ModeType.Cbc, null));
         Assert.Throws<ArgumentException>(() =>
             CipherModesProcessor.Encrypt(
-                block,
-                cipher,
-                ModeType.Ecb,
-                new byte[16]));
+                block, cipher, ModeType.Ecb, new byte[16]));
         Assert.Throws<ArgumentException>(() =>
             CipherModesProcessor.Encrypt(
-                block,
-                cipher,
-                ModeType.RandomDelta,
-                new byte[24]));
+                block, cipher, ModeType.RandomDelta, new byte[24]));
     }
 
     [Fact]
     public void NullArguments_AreRejected()
     {
         Assert.Throws<ArgumentNullException>(() =>
-            FileCipherProcessor.Encrypt(
-                null!,
-                new byte[16],
-                new FileCipherParameters(
-                    AlgorithmType.Rc6,
-                    16,
-                    20,
-                    ModeType.Ecb,
-                    PaddingType.Pkcs7)));
-
+            FileCipherProcessor.Encrypt(null!, new byte[16],
+                new FileCipherParameters(AlgorithmType.Rc6,
+                    16, 20, ModeType.Ecb, PaddingType.Pkcs7)));
         Assert.Throws<ArgumentNullException>(() =>
-            FileCipherProcessor.Encrypt(
-                new byte[1],
-                null!,
-                new FileCipherParameters(
-                    AlgorithmType.Rc6,
-                    16,
-                    20,
-                    ModeType.Ecb,
-                    PaddingType.Pkcs7)));
+            FileCipherProcessor.Encrypt(new byte[1], null!,
+                new FileCipherParameters(AlgorithmType.Rc6,
+                    16, 20, ModeType.Ecb, PaddingType.Pkcs7)));
     }
 }

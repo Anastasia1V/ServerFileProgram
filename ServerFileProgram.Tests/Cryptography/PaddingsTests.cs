@@ -10,35 +10,24 @@ public sealed class PaddingsTests
     {
         byte[] plaintext = [0x11, 0x22, 0x00, 0x00, 0x00];
         byte[] padded = PaddingsProcessor.AddPadding(
-            plaintext,
-            PaddingType.Zeros);
+            plaintext, PaddingType.Zeros);
         byte[] restored = PaddingsProcessor.RemovePadding(
-            padded,
-            PaddingType.Zeros,
-            plaintext.LongLength);
-
+            padded, PaddingType.Zeros, plaintext.LongLength);
         Assert.Equal(16, padded.Length);
         Assert.Equal(plaintext, restored);
-        Assert.Equal(plaintext.Length, restored.Length);
     }
 
     [Fact]
     public void PaddingZeros_DoesNotAddPaddingToWholeBlocks()
     {
         byte[] plaintext = Enumerable.Range(0, 32)
-            .Select(value => (byte)value)
-            .ToArray();
+            .Select(value => (byte)value).ToArray();
         byte[] padded = PaddingsProcessor.AddPadding(
-            plaintext,
-            PaddingType.Zeros);
-
+            plaintext, PaddingType.Zeros);
         Assert.Equal(32, padded.Length);
-        Assert.Equal(
-            plaintext,
+        Assert.Equal(plaintext,
             PaddingsProcessor.RemovePadding(
-                padded,
-                PaddingType.Zeros,
-                plaintext.LongLength));
+                padded, PaddingType.Zeros, plaintext.LongLength));
     }
 
     [Fact]
@@ -46,9 +35,7 @@ public sealed class PaddingsTests
     {
         byte[] plaintext = [0xA5];
         byte[] padded = PaddingsProcessor.AddPadding(
-            plaintext,
-            PaddingType.Zeros);
-
+            plaintext, PaddingType.Zeros);
         Assert.Equal(16, padded.Length);
         Assert.Equal(15, padded.Length - plaintext.Length);
     }
@@ -67,13 +54,9 @@ public sealed class PaddingsTests
         byte[] plaintext = new byte[length];
         new Random(1234).NextBytes(plaintext);
         byte[] padded = PaddingsProcessor.AddPadding(
-            plaintext,
-            PaddingType.Zeros);
+            plaintext, PaddingType.Zeros);
         byte[] restored = PaddingsProcessor.RemovePadding(
-            padded,
-            PaddingType.Zeros,
-            length);
-
+            padded, PaddingType.Zeros, length);
         Assert.Equal(length, restored.Length);
         Assert.Equal(plaintext, restored);
     }
@@ -88,21 +71,15 @@ public sealed class PaddingsTests
     {
         byte[] plaintext = new byte[inputLength];
         byte[] padded = PaddingsProcessor.AddPadding(
-            plaintext,
-            PaddingType.AnsiX923);
+            plaintext, PaddingType.AnsiX923);
         int paddingLength = padded[^1];
-
         Assert.InRange(paddingLength, 1, 16);
         for (int index = padded.Length - paddingLength;
-             index < padded.Length - 1;
-             index++)
+            index < padded.Length - 1; index++)
         {
             Assert.Equal(0, padded[index]);
         }
-
         Assert.Equal(inputLength, PaddingsProcessor.RemovePadding(
-            padded,
-            PaddingType.AnsiX923,
-            inputLength).Length);
+            padded, PaddingType.AnsiX923, inputLength).Length);
     }
 }

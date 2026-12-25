@@ -10,9 +10,7 @@ public sealed class ClientSettingsTests
         string expected = Path.Combine(
             Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData),
-            "ServerFileProgram",
-            "Files");
-
+            "ServerFileProgram", "Files");
         Assert.Equal(
             Path.GetFullPath(expected),
             Path.GetFullPath(ClientSettings.DefaultDownloadFolderPath));
@@ -26,20 +24,14 @@ public sealed class ClientSettingsTests
             "ServerFileProgramSettingsTests",
             Guid.NewGuid().ToString("N"));
         string settingsPath = Path.Combine(
-            temporaryFolder,
-            "Settings",
-            "settings.json");
-
+            temporaryFolder, "Settings", "settings.json");
         try
         {
             ClientSettings settings = new()
             {
-                DownloadFolderPath = Path.Combine(
-                    temporaryFolder,
-                    "Files")
+                DownloadFolderPath = Path.Combine(temporaryFolder, "Files")
             };
             await settings.SaveAsync(settingsPath);
-
             ClientSettings loaded = await ClientSettings.LoadAsync(
                 settingsPath);
             Assert.Equal(

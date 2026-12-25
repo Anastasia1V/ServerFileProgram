@@ -9,8 +9,7 @@ public sealed class TestPostgreSqlContainer : IAsyncLifetime
             .WithDatabase("server_file_program_tests")
             .WithUsername("server_file_user")
             .WithPassword("local_dev_password")
-            .WithName("testserverfileprogram-"
-                + Guid.NewGuid().ToString("N"))
+            .WithName("testserverfileprogram-" + Guid.NewGuid().ToString("N"))
             .Build();
 
     public string ConnectionString => _container.GetConnectionString();
@@ -25,8 +24,7 @@ public sealed class TestPostgreSqlContainer : IAsyncLifetime
         {
             throw new InvalidOperationException(
                 "Не удалось запустить тестовый PostgreSQL. "
-                + "Убедитесь, что Docker Desktop запущен.",
-                exception);
+                + "Убедитесь, что Docker Desktop запущен.", exception);
         }
     }
 

@@ -12,31 +12,20 @@ public sealed class TestServerHost : WebApplicationFactory<Program>
     public TestServerHost(string connectionString)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
-
         _connectionString = connectionString;
-        _storagePath = Path.Combine(
-            Path.GetTempPath(),
-            "ServerFileProgramTests",
-            Guid.NewGuid().ToString("N"));
-        
+        _storagePath = Path.Combine(Path.GetTempPath(),
+            "ServerFileProgramTests", Guid.NewGuid().ToString("N"));
         Environment.SetEnvironmentVariable(
-            "ConnectionStrings__DefaultConnection",
-            _connectionString);
+            "ConnectionStrings__DefaultConnection", _connectionString);
         Environment.SetEnvironmentVariable(
-            "Jwt__Issuer",
-            "ServerFileProgram.Tests");
+            "Jwt__Issuer", "ServerFileProgram.Tests");
         Environment.SetEnvironmentVariable(
-            "Jwt__Audience",
-            "ServerFileProgram.Tests.Client");
+            "Jwt__Audience", "ServerFileProgram.Tests.Client");
         Environment.SetEnvironmentVariable(
-            "Jwt__SigningKey",
-            "Test_signing_key_32_bytes_or_longer_123456");
+            "Jwt__SigningKey", "Test_signing_key_32_bytes_or_longer_123456");
+        Environment.SetEnvironmentVariable("Jwt__LifetimeMinutes", "60");
         Environment.SetEnvironmentVariable(
-            "Jwt__LifetimeMinutes",
-            "60");
-        Environment.SetEnvironmentVariable(
-            "FilesStorage__RootPath",
-            _storagePath);
+            "FilesStorage__RootPath", _storagePath);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -55,7 +44,6 @@ public sealed class TestServerHost : WebApplicationFactory<Program>
                 ["Jwt:LifetimeMinutes"] = "60",
                 ["FilesStorage:RootPath"] = _storagePath
             };
-
             configuration.AddInMemoryCollection(settings);
         });
     }

@@ -1,5 +1,4 @@
 using ServerFileProgram.Client.Ciphers;
-using ServerFileProgram.Client.Cryptography;
 
 namespace ServerFileProgram.Tests.Cryptography;
 
@@ -42,23 +41,24 @@ public sealed class MagentaTests
         "8000000000000000000000000000000000000000000000000000000000000000",
         "00000000000000000000000000000000",
         "9a199e39c2df1f1c17cea243f8e5147e")]
-    public void EncryptBlock_MatchesNistSubmissionVector(
-        string keyHex,
-        string plaintextHex,
-        string expectedCiphertextHex)
-    {
-        byte[] key = Convert.FromHexString(keyHex);
-        byte[] plaintext = Convert.FromHexString(plaintextHex);
-        byte[] expectedCiphertext = Convert.FromHexString(
-            expectedCiphertextHex);
 
+    public void EncryptBlock_MatchesMagentaVector(
+        string userKey, string plainText, string cipherText)
+    {
+        AssertVector(userKey, plainText, cipherText);
+    }
+
+    private static void AssertVector(
+        string userKey, string plainText, string cipherText)
+    {
+        byte[] key = Convert.FromHexString(userKey);
+        byte[] text = Convert.FromHexString(plainText);
+        byte[] expectedCipherText = Convert.FromHexString(cipherText);
         using CipherMagenta cipher = new();
         cipher.SetKey(key);
-
-        byte[] actualCiphertext = cipher.EncryptBlock(plaintext);
-        byte[] actualPlaintext = cipher.DecryptBlock(actualCiphertext);
-
-        Assert.Equal(expectedCiphertext, actualCiphertext);
-        Assert.Equal(plaintext, actualPlaintext);
+        byte[] actualCipherText = cipher.EncryptBlock(text);
+        byte[] actualPlainText = cipher.DecryptBlock(actualCipherText);
+        Assert.Equal(expectedCipherText, actualCipherText);
+        Assert.Equal(text, actualPlainText);
     }
 }
