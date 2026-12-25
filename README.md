@@ -30,7 +30,7 @@
 - [`docs/er.png`](docs/er.png) — ER-диаграмма базы данных;
 - [`docs/structure.png`](docs/structure.png) — схема структуры проекта.
 
-## Настройка и запуск
+## Настройка окружения
 
 Откройте Git Bash в корне `ServerFileProgram` — в папке с `ServerFileProgram.slnx`. \
 Восстановите пакеты решения:
