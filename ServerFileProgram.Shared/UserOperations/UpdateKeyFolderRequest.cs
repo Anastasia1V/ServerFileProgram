@@ -2,5 +2,5 @@ namespace ServerFileProgram.Shared.UserOperations;
 
 public sealed class UpdateKeyFolderRequest
 {
-	public string? UserKeysPath { get; set; }
+	public string? UserKeysPath {get; set;}
 }

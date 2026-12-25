@@ -3,8 +3,8 @@ using Avalonia.Markup.Xaml;
 using Avalonia.Platform.Storage;
 using ServerFileProgram.Client.Api;
 using ServerFileProgram.Client.ViewModels;
-
 using ServerFileProgram.Client.Keys;
+
 namespace ServerFileProgram.Client.Views;
 
 public sealed partial class RegisterView : UserControl
@@ -17,9 +17,7 @@ public sealed partial class RegisterView : UserControl
     public event EventHandler? RegistrationCompleted;
     public event EventHandler? BackRequested;
 
-    public RegisterView(
-        ApiClient apiClient,
-        KeysStorage keyStorage)
+    public RegisterView(ApiClient apiClient, KeysStorage keyStorage)
     {
         ArgumentNullException.ThrowIfNull(apiClient);
         ArgumentNullException.ThrowIfNull(keyStorage);
@@ -43,8 +41,7 @@ public sealed partial class RegisterView : UserControl
                 $"Не найден элемент интерфейса {name}.");
     }
 
-    private async void BrowseFolderClicked(
-        object? sender,
+    private async void BrowseFolderClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         try
@@ -55,14 +52,12 @@ public sealed partial class RegisterView : UserControl
                 throw new InvalidOperationException(
                     "Не удалось определить окно для выбора папки.");
             }
-
             IReadOnlyList<IStorageFolder> folders = await owner.StorageProvider
                 .OpenFolderPickerAsync(new FolderPickerOpenOptions
                 {
                     Title = "Выберите папку для ключей",
                     AllowMultiple = false
                 });
-
             if (folders.Count > 0)
             {
                 _keyFolderInput.Text = folders[0].Path.LocalPath;
@@ -70,15 +65,12 @@ public sealed partial class RegisterView : UserControl
         }
         catch (Exception exception)
         {
-            await MessageBoxWindow.ShowAsync(
-                GetOwner(),
-                "Не удалось выбрать папку",
-                exception.Message);
+            await MessageBoxWindow.ShowAsync(GetOwner(),
+                "Не удалось выбрать папку", exception.Message);
         }
     }
 
-    private async void RegisterClicked(
-        object? sender,
+    private async void RegisterClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         try
@@ -86,25 +78,20 @@ public sealed partial class RegisterView : UserControl
             _viewModel.Login = _loginInput.Text ?? string.Empty;
             _viewModel.Password = _passwordInput.Text ?? string.Empty;
             _viewModel.KeyFolderPath = _keyFolderInput.Text ?? string.Empty;
-
             await _viewModel.RegisterAsync();
-            await MessageBoxWindow.ShowAsync(
-                GetOwner(),
+            await MessageBoxWindow.ShowAsync(GetOwner(),
                 "Регистрация завершена",
                 "Учётная запись создана. Войдите, используя логин и пароль.");
             RegistrationCompleted?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception exception)
         {
-            await MessageBoxWindow.ShowAsync(
-                GetOwner(),
-                "Регистрация не выполнена",
-                exception.Message);
+            await MessageBoxWindow.ShowAsync(GetOwner(),
+                "Регистрация не выполнена", exception.Message);
         }
     }
 
-    private void BackClicked(
-        object? sender,
+    private void BackClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         BackRequested?.Invoke(this, EventArgs.Empty);

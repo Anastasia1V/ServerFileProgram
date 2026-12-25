@@ -11,18 +11,15 @@ public sealed class ClientSettingsTests
             Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData),
             "ServerFileProgram", "Files");
-        Assert.Equal(
-            Path.GetFullPath(expected),
+        Assert.Equal(Path.GetFullPath(expected),
             Path.GetFullPath(ClientSettings.DefaultDownloadFolderPath));
     }
 
     [Fact]
     public async Task SettingsCanBeSavedAndLoaded()
     {
-        string temporaryFolder = Path.Combine(
-            Path.GetTempPath(),
-            "ServerFileProgramSettingsTests",
-            Guid.NewGuid().ToString("N"));
+        string temporaryFolder = Path.Combine(Path.GetTempPath(),
+            "ServerFileProgramSettingsTests", Guid.NewGuid().ToString("N"));
         string settingsPath = Path.Combine(
             temporaryFolder, "Settings", "settings.json");
         try
@@ -34,8 +31,7 @@ public sealed class ClientSettingsTests
             await settings.SaveAsync(settingsPath);
             ClientSettings loaded = await ClientSettings.LoadAsync(
                 settingsPath);
-            Assert.Equal(
-                Path.GetFullPath(settings.DownloadFolderPath),
+            Assert.Equal(Path.GetFullPath(settings.DownloadFolderPath),
                 Path.GetFullPath(loaded.DownloadFolderPath));
         }
         finally

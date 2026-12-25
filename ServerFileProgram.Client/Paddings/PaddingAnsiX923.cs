@@ -7,7 +7,6 @@ internal static class PaddingAnsiX923
     internal static byte[] Add(byte[] data)
     {
         ArgumentNullException.ThrowIfNull(data);
-
         int paddingLength = PaddingsPrimitives.GetPaddingLength(data.Length);
         byte[] result = new byte[data.Length + paddingLength];
         Array.Copy(data, result, data.Length);
@@ -21,7 +20,6 @@ internal static class PaddingAnsiX923
         PaddingsPrimitives.ValidateOriginalSize(data, originalSizeBytes);
         int paddingLength = PaddingsPrimitives.ReadPaddingLength(data);
         int firstPaddingIndex = data.Length - paddingLength;
-
         for (int index = firstPaddingIndex; index < data.Length - 1;
              index++)
         {
@@ -33,8 +31,6 @@ internal static class PaddingAnsiX923
         }
 
         return PaddingsPrimitives.CopyWithoutPadding(
-            data,
-            paddingLength,
-            originalSizeBytes);
+            data, paddingLength, originalSizeBytes);
     }
 }

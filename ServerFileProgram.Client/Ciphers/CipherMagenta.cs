@@ -1,12 +1,10 @@
 using ServerFileProgram.Client.Cryptography;
 using System.Security.Cryptography;
 
-
 namespace ServerFileProgram.Client.Ciphers;
 
 public sealed class CipherMagenta : IBlockCipher
 {
-    // MAGENTA AES submission: 128-bit block, 128/192/256-bit keys.
     private const int CipherBlockSizeBytes = 16;
     private const int HalfBlockSizeBytes = 8;
     private const int ShortRoundCount = 6;
@@ -23,24 +21,25 @@ public sealed class CipherMagenta : IBlockCipher
     public void SetKey(byte[] key)
     {
         ArgumentNullException.ThrowIfNull(key);
-
         if (!IsSupportedKeySize(key.Length))
         {
             throw new ArgumentException(
                 "Ключ MAGENTA должен иметь длину 16, 24 или 32 байта.",
                 nameof(key));
         }
-
         Dispose();
-
         int keyPartCount = key.Length / HalfBlockSizeBytes;
-        int rounds = keyPartCount == 4
-            ? LongRoundCount
-            : ShortRoundCount;
+        int rounds;
+        if (keyPartCount == 4)
+        {
+            rounds = LongRoundCount;
+        }
+        else
+        {
+            rounds = ShortRoundCount;
+        }
         int[] keyOrder = GetKeyOrder(keyPartCount);
-
         _roundKeys = new byte[rounds][];
-
         for (int round = 0; round < rounds; round++)
         {
             byte[] roundKey = new byte[HalfBlockSizeBytes];
@@ -54,19 +53,32 @@ public sealed class CipherMagenta : IBlockCipher
     {
         ValidateBlock(block);
         byte[][] roundKeys = GetRoundKeys();
-
         byte[] left = block.AsSpan(0, HalfBlockSizeBytes).ToArray();
         byte[] right = block.AsSpan(HalfBlockSizeBytes).ToArray();
-
         for (int round = 0; round < roundKeys.Length; round++)
         {
-            byte[] source = round % 2 == 0 ? right : left;
+            byte[] source;
+            if (round % 2 == 0)
+            {
+                source = right;
+            }
+            else
+            {
+                source = left;
+            }
             byte[] functionInput = Concatenate(source, roundKeys[round]);
             byte[] functionResult = ApplyRoundFunction(functionInput);
-            byte[] target = round % 2 == 0 ? left : right;
+            byte[] target;
+            if (round % 2 == 0)
+            {
+                target = left;
+            }
+            else
+            {
+                target = right;
+            }
             XorInPlace(target, functionResult);
         }
-
         return Concatenate(left, right);
     }
 
@@ -74,19 +86,32 @@ public sealed class CipherMagenta : IBlockCipher
     {
         ValidateBlock(block);
         byte[][] roundKeys = GetRoundKeys();
-
         byte[] left = block.AsSpan(HalfBlockSizeBytes).ToArray();
         byte[] right = block.AsSpan(0, HalfBlockSizeBytes).ToArray();
-
         for (int round = 0; round < roundKeys.Length; round++)
         {
-            byte[] source = round % 2 == 0 ? right : left;
+            byte[] source;
+            if (round % 2 == 0)
+            {
+                source = right;
+            }
+            else
+            {
+                source = left;
+            }
             byte[] functionInput = Concatenate(source, roundKeys[round]);
             byte[] functionResult = ApplyRoundFunction(functionInput);
-            byte[] target = round % 2 == 0 ? left : right;
+            byte[] target;
+            if (round % 2 == 0)
+            {
+                target = left;
+            }
+            else
+            {
+                target = right;
+            }
             XorInPlace(target, functionResult);
         }
-
         return Concatenate(right, left);
     }
 
@@ -96,12 +121,10 @@ public sealed class CipherMagenta : IBlockCipher
         {
             return;
         }
-
         foreach (byte[] roundKey in _roundKeys)
         {
             CryptographicOperations.ZeroMemory(roundKey);
         }
-
         _roundKeys = null;
     }
 
@@ -116,12 +139,10 @@ public sealed class CipherMagenta : IBlockCipher
         {
             return [0, 0, 1, 1, 0, 0];
         }
-
         if (keyPartCount == 3)
         {
             return [0, 1, 2, 2, 1, 0];
         }
-
         return [0, 1, 2, 3, 3, 2, 1, 0];
     }
 
@@ -129,18 +150,15 @@ public sealed class CipherMagenta : IBlockCipher
     {
         byte[] table = new byte[256];
         int value = 1;
-
         for (int index = 0; index < 255; index++)
         {
             table[index] = (byte)value;
             value <<= 1;
-
             if ((value & 0x100) != 0)
             {
                 value ^= FieldReductionPolynomial;
             }
         }
-
         table[255] = 0;
         return table;
     }
@@ -148,16 +166,13 @@ public sealed class CipherMagenta : IBlockCipher
     private static byte[] ApplyRoundFunction(byte[] input)
     {
         byte[] current = ApplyTransform(input);
-
-        for (int iteration = 1;
-             iteration < RoundFunctionIterationCount;
+        for (int iteration = 1; iteration < RoundFunctionIterationCount;
              iteration++)
         {
             byte[] shuffled = Shuffle(current);
             byte[] mixed = Xor(input, shuffled);
             current = ApplyTransform(mixed);
         }
-
         byte[] finalState = Shuffle(current);
         return finalState.AsSpan(0, HalfBlockSizeBytes).ToArray();
     }
@@ -165,30 +180,24 @@ public sealed class CipherMagenta : IBlockCipher
     private static byte[] ApplyTransform(byte[] input)
     {
         byte[] current = (byte[])input.Clone();
-
-        for (int iteration = 0;
-             iteration < TransformRepetitionCount;
+        for (int iteration = 0; iteration < TransformRepetitionCount;
              iteration++)
         {
             current = ApplyPermutation(current);
         }
-
         return current;
     }
 
     private static byte[] ApplyPermutation(byte[] input)
     {
         byte[] output = new byte[CipherBlockSizeBytes];
-
         for (int index = 0; index < HalfBlockSizeBytes; index++)
         {
             byte first = input[index];
             byte second = input[index + HalfBlockSizeBytes];
-
             output[index * 2] = ApplyA(first, second);
             output[index * 2 + 1] = ApplyA(second, first);
         }
-
         return output;
     }
 
@@ -201,19 +210,16 @@ public sealed class CipherMagenta : IBlockCipher
     {
         byte[] output = new byte[input.Length];
         int outputIndex = 0;
-
         for (int index = 0; index < input.Length; index += 2)
         {
             output[outputIndex] = input[index];
             outputIndex++;
         }
-
         for (int index = 1; index < input.Length; index += 2)
         {
             output[outputIndex] = input[index];
             outputIndex++;
         }
-
         return output;
     }
 
@@ -224,14 +230,11 @@ public sealed class CipherMagenta : IBlockCipher
             throw new ArgumentException(
                 "Размеры массивов для XOR должны совпадать.");
         }
-
         byte[] result = new byte[first.Length];
-
         for (int index = 0; index < first.Length; index++)
         {
             result[index] = (byte)(first[index] ^ second[index]);
         }
-
         return result;
     }
 
@@ -242,7 +245,6 @@ public sealed class CipherMagenta : IBlockCipher
             throw new ArgumentException(
                 "Размеры массивов для XOR должны совпадать.");
         }
-
         for (int index = 0; index < target.Length; index++)
         {
             target[index] ^= value[index];
@@ -260,7 +262,6 @@ public sealed class CipherMagenta : IBlockCipher
     private void ValidateBlock(byte[] block)
     {
         ArgumentNullException.ThrowIfNull(block);
-
         if (block.Length != BlockSizeBytes)
         {
             throw new ArgumentException(
@@ -276,7 +277,6 @@ public sealed class CipherMagenta : IBlockCipher
             throw new InvalidOperationException(
                 "Ключ MAGENTA не был установлен.");
         }
-
         return _roundKeys;
     }
 }

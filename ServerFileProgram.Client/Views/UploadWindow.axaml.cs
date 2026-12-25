@@ -5,8 +5,8 @@ using ServerFileProgram.Client.Api;
 using ServerFileProgram.Client.Cryptography;
 using ServerFileProgram.Shared.FileOperations;
 using ServerFileProgram.Shared.Types;
-
 using ServerFileProgram.Client.Keys;
+
 namespace ServerFileProgram.Client.Views;
 
 public sealed partial class UploadWindow : Window
@@ -24,15 +24,12 @@ public sealed partial class UploadWindow : Window
     private string? _selectedFilePath;
     private string? _previousAlgorithm;
 
-    public UploadWindow(
-        ApiClient apiClient,
-        KeysStorage keyStorage,
-        string keyFolderPath)
+    public UploadWindow(ApiClient apiClient,
+        KeysStorage keyStorage, string keyFolderPath)
     {
         ArgumentNullException.ThrowIfNull(apiClient);
         ArgumentNullException.ThrowIfNull(keyStorage);
         ArgumentNullException.ThrowIfNull(keyFolderPath);
-
         InitializeComponent();
         _apiClient = apiClient;
         _keyStorage = keyStorage;
@@ -61,8 +58,7 @@ public sealed partial class UploadWindow : Window
                 $"Не найден элемент интерфейса {name}.");
     }
 
-    private async void BrowseFileClicked(
-        object? sender,
+    private async void BrowseFileClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         try
@@ -80,34 +76,26 @@ public sealed partial class UploadWindow : Window
                         }
                     ]
                 });
-
             if (files.Count == 0)
             {
                 return;
             }
-
             _selectedFilePath = files[0].Path.LocalPath;
             _filePathInput.Text = _selectedFilePath;
         }
         catch (Exception exception)
         {
-            await MessageBoxWindow.ShowAsync(
-                this,
-                "Не удалось выбрать файл",
-                exception.Message);
+            await MessageBoxWindow.ShowAsync(this,
+                "Не удалось выбрать файл", exception.Message);
         }
     }
 
-    private void AlgorithmChanged(
-        object? sender,
-        SelectionChangedEventArgs e)
+    private void AlgorithmChanged(object? sender, SelectionChangedEventArgs e)
     {
         UpdateRoundInput();
     }
 
-    private void KeySizeChanged(
-        object? sender,
-        SelectionChangedEventArgs e)
+    private void KeySizeChanged(object? sender, SelectionChangedEventArgs e)
     {
         UpdateRoundInput();
     }
@@ -115,46 +103,38 @@ public sealed partial class UploadWindow : Window
     private void UpdateRoundInput()
     {
         string algorithm = GetSelectedText(_algorithmBox);
-        bool isMagenta = string.Equals(
-            algorithm,
-            "MAGENTA",
+        bool isMagenta = string.Equals(algorithm, "MAGENTA",
             StringComparison.OrdinalIgnoreCase);
         int keySize = GetSelectedKeySize();
-
         if (isMagenta)
         {
-            int rounds = FileCipherProcessor.GetMagentaRoundCount(
-                keySize);
+            int rounds = FileCipherProcessor.GetMagentaRoundCount(keySize);
             _roundsInput.Text = rounds.ToString();
             _roundsInput.IsReadOnly = true;
-            _roundsInfo.Text = "MAGENTA: число раундов определяется длиной ключа.";
+            _roundsInfo.Text = "MAGENTA: число раундов "
+                + "определяется длиной ключа.";
         }
         else
         {
             if (_previousAlgorithm == "MAGENTA"
                 || string.IsNullOrWhiteSpace(_roundsInput.Text)
                 || !int.TryParse(_roundsInput.Text, out int rounds)
-                || rounds < 1
-                || rounds > 255)
+                || rounds < 1 || rounds > 255)
             {
                 _roundsInput.Text = "20";
             }
-
             _roundsInput.IsReadOnly = false;
             _roundsInfo.Text = "RC6: от 1 до 255 раундов";
         }
-
         _previousAlgorithm = algorithm;
     }
 
-    private async void UploadClicked(
-        object? sender,
+    private async void UploadClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         byte[]? plaintext = null;
         byte[]? key = null;
         byte[]? ciphertext = null;
-
         try
         {
             if (string.IsNullOrWhiteSpace(_selectedFilePath))
@@ -162,7 +142,6 @@ public sealed partial class UploadWindow : Window
                 throw new InvalidOperationException(
                     "Сначала выберите исходный файл.");
             }
-
             string algorithmText = GetSelectedText(_algorithmBox);
             string modeText = GetSelectedText(_modeBox);
             string paddingText = GetSelectedText(_paddingBox);
@@ -171,40 +150,27 @@ public sealed partial class UploadWindow : Window
             ModeType mode = ParseMode(modeText);
             PaddingType padding = ParsePadding(paddingText);
             int rounds;
-
             if (algorithm == AlgorithmType.Magenta)
             {
                 rounds = FileCipherProcessor.GetMagentaRoundCount(
                     keySizeBytes);
             }
             else if (!int.TryParse(_roundsInput.Text, out rounds)
-                || rounds < 1
-                || rounds > 255)
+                || rounds < 1 || rounds > 255)
             {
                 throw new ArgumentException(
                     "RC6: количество раундов должно быть от 1 до 255.");
             }
-
             plaintext = await File.ReadAllBytesAsync(_selectedFilePath);
             string algorithmName = CipherMapper.ToCode(algorithm)
                 .ToLowerInvariant();
             key = await _keyStorage.LoadKeyAsync(
-                _keyFolderPath,
-                algorithmName,
-                keySizeBytes);
-
-            FileCipherParameters parameters = new(
-                algorithm,
-                keySizeBytes,
-                rounds,
-                mode,
-                padding);
+                _keyFolderPath, algorithmName, keySizeBytes);
+            FileCipherParameters parameters = new(algorithm, keySizeBytes,
+                rounds, mode, padding);
             EncryptionResult encrypted = FileCipherProcessor.Encrypt(
-                plaintext,
-                key,
-                parameters);
+                plaintext, key, parameters);
             ciphertext = encrypted.Ciphertext;
-
             FileInfo fileInfo = new(_selectedFilePath);
             UploadRequest request = new()
             {
@@ -219,20 +185,15 @@ public sealed partial class UploadWindow : Window
                 Iv = encrypted.Iv,
                 Ciphertext = ciphertext
             };
-
             await _apiClient.UploadFileAsync(request);
-            await MessageBoxWindow.ShowAsync(
-                this,
-                "Загрузка завершена",
+            await MessageBoxWindow.ShowAsync(this, "Загрузка завершена",
                 "Файл зашифрован и сохранён на сервере.");
             Close(true);
         }
         catch (Exception exception)
         {
-            await MessageBoxWindow.ShowAsync(
-                this,
-                "Загрузка не выполнена",
-                exception.Message);
+            await MessageBoxWindow.ShowAsync(this,
+                "Загрузка не выполнена", exception.Message);
         }
         finally
         {
@@ -241,13 +202,11 @@ public sealed partial class UploadWindow : Window
                 System.Security.Cryptography.CryptographicOperations
                     .ZeroMemory(key);
             }
-
             if (plaintext is not null)
             {
                 System.Security.Cryptography.CryptographicOperations
                     .ZeroMemory(plaintext);
             }
-
             if (ciphertext is not null)
             {
                 System.Security.Cryptography.CryptographicOperations
@@ -256,8 +215,7 @@ public sealed partial class UploadWindow : Window
         }
     }
 
-    private void CancelClicked(
-        object? sender,
+    private void CancelClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         Close(false);
@@ -266,14 +224,12 @@ public sealed partial class UploadWindow : Window
     private static string GetSelectedText(ComboBox comboBox)
     {
         ArgumentNullException.ThrowIfNull(comboBox);
-
         if (comboBox.SelectedItem is not ComboBoxItem item
             || item.Content is not string value)
         {
             throw new InvalidOperationException(
                 "Не выбрано значение параметра шифрования.");
         }
-
         return value;
     }
 
@@ -286,7 +242,6 @@ public sealed partial class UploadWindow : Window
             throw new InvalidOperationException(
                 "Не выбрана корректная длина ключа.");
         }
-
         return keySize;
     }
 
@@ -298,7 +253,6 @@ public sealed partial class UploadWindow : Window
         {
             throw new ArgumentException("Неизвестный алгоритм.");
         }
-
         return result;
     }
 
@@ -308,7 +262,6 @@ public sealed partial class UploadWindow : Window
         {
             throw new ArgumentException("Неизвестный режим.");
         }
-
         return result;
     }
 
@@ -318,7 +271,6 @@ public sealed partial class UploadWindow : Window
         {
             throw new ArgumentException("Неизвестный режим набивки.");
         }
-
         return result;
     }
 }

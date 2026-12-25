@@ -12,9 +12,7 @@ public sealed class RegisterViewModel : ViewModelBase
     private string _password = string.Empty;
     private string _keyFolderPath;
 
-    public RegisterViewModel(
-        ApiClient apiClient,
-        KeysStorage keyStorage)
+    public RegisterViewModel(ApiClient apiClient, KeysStorage keyStorage)
     {
         ArgumentNullException.ThrowIfNull(apiClient);
         ArgumentNullException.ThrowIfNull(keyStorage);
@@ -58,45 +56,32 @@ public sealed class RegisterViewModel : ViewModelBase
     {
         if (string.IsNullOrWhiteSpace(Login))
         {
-            throw new ArgumentException(
-                "Логин не может быть пустым.");
+            throw new ArgumentException("Логин не может быть пустым.");
         }
-
         string normalizedLogin = Login.Trim();
-
-        if (normalizedLogin.Length < 3
-            || normalizedLogin.Length > 64)
+        if (normalizedLogin.Length < 3 || normalizedLogin.Length > 64)
         {
             throw new ArgumentException(
                 "Логин должен быть от 3 до 64 символов.");
         }
-
         if (string.IsNullOrEmpty(Password)
-            || Password.Length < 8
-            || Password.Length > 128)
+            || Password.Length < 8 || Password.Length > 128)
         {
             throw new ArgumentException(
                 "Пароль должен быть от 8 до 128 символов.");
         }
-
         await _apiClient.EnsureLoginAvailableAsync(
-            normalizedLogin,
-            cancellationToken);
-
+            normalizedLogin, cancellationToken);
         KeysStorage.ValidateEmptyFolderPath(KeyFolderPath);
         string fullKeyFolderPath = Path.GetFullPath(KeyFolderPath);
-
         await _keyStorage.CreateKeyFolderAsync(
-            fullKeyFolderPath,
-            cancellationToken);
-
+            fullKeyFolderPath, cancellationToken);
         RegisterRequest request = new()
         {
             Login = normalizedLogin,
             Password = Password,
             UserKeysPath = fullKeyFolderPath
         };
-
         return await _apiClient.RegisterAsync(request, cancellationToken);
     }
 }

@@ -47,10 +47,7 @@ builder.Services.AddScoped<UserRepository>();
 builder.Services.AddScoped<FileRepository>();
 builder.Services.AddSingleton<PasswordHasher>();
 builder.Services.AddSingleton(new JwtIssuer(
-    jwtIssuer,
-    jwtAudience,
-    jwtSigningKey,
-    jwtLifetime));
+    jwtIssuer, jwtAudience, jwtSigningKey, jwtLifetime));
 builder.Services.AddSingleton<FilesStorage>();
 builder.Services.AddHostedService<DatabaseInitializer>();
 
@@ -69,27 +66,27 @@ builder.Services
             IssuerSigningKey = new SymmetricSecurityKey(signingKeyBytes),
             ClockSkew = TimeSpan.FromSeconds(30)
         };
-
         options.Events = new JwtBearerEvents
         {
             OnChallenge = async context =>
             {
                 context.HandleResponse();
-
                 context.Response.StatusCode =
                     StatusCodes.Status401Unauthorized;
                 context.Response.ContentType = "application/json";
-
-                string message =
-                    context.AuthenticateFailure
-                        is SecurityTokenExpiredException
-                    ? "Срок действия токена истёк. "
-                        + "Войдите в аккаунт повторно."
-                    : "Токен отсутствует или недействителен. "
+                string message;
+                if (context.AuthenticateFailure
+                    is SecurityTokenExpiredException)
+                {
+                    message = "Срок действия токена истёк. "
                         + "Войдите в аккаунт повторно.";
-
+                }
+                else
+                {
+                    message = "Токен отсутствует или недействителен. "
+                        + "Войдите в аккаунт повторно.";
+                }
                 ErrorResponse response = new(message);
-
                 await context.Response.WriteAsJsonAsync(response);
             }
         };
@@ -128,11 +125,11 @@ app.UseExceptionHandler(errorApp =>
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapGet("/health", static () =>
-    Task.FromResult<IResult>(Results.Ok(new { status = "ok" })));
+    Task.FromResult<IResult>(Results.Ok(new {status = "ok"})));
 app.MapAuthEndpoints();
 app.MapFilesEndpoints();
 app.MapUserEndpoints();
 
 await app.RunAsync();
 
-public partial class Program { }
+public partial class Program {}

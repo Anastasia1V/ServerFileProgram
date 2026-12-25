@@ -31,8 +31,7 @@ public sealed partial class LoginView : UserControl
         AvaloniaXamlLoader.Load(this);
     }
 
-    private async void LoginClicked(
-        object? sender,
+    private async void LoginClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         try
@@ -44,15 +43,12 @@ public sealed partial class LoginView : UserControl
         }
         catch (Exception exception)
         {
-            await MessageBoxWindow.ShowAsync(
-                GetOwner(),
-                "Вход не выполнен",
-                exception.Message);
+            await MessageBoxWindow.ShowAsync(GetOwner(),
+                "Вход не выполнен", exception.Message);
         }
     }
 
-    private void RegisterClicked(
-        object? sender,
+    private void RegisterClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         RegisterRequested?.Invoke(this, EventArgs.Empty);

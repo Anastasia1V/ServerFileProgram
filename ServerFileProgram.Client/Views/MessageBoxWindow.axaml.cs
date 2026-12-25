@@ -27,15 +27,12 @@ public sealed partial class MessageBoxWindow : Window
         AvaloniaXamlLoader.Load(this);
     }
 
-    public static async Task ShowAsync(
-        Window? owner,
-        string title,
-        string message)
+    public static async Task ShowAsync(Window? owner,
+        string title, string message)
     {
         ArgumentNullException.ThrowIfNull(title);
         ArgumentNullException.ThrowIfNull(message);
         MessageBoxWindow window = new(title, message, false);
-
         if (owner is not null)
         {
             await window.ShowDialog<bool>(owner);
@@ -46,32 +43,26 @@ public sealed partial class MessageBoxWindow : Window
         }
     }
 
-    public static async Task<bool> ShowConfirmationAsync(
-        Window? owner,
-        string title,
-        string message)
+    public static async Task<bool> ShowConfirmationAsync(Window? owner,
+        string title, string message)
     {
         ArgumentNullException.ThrowIfNull(title);
         ArgumentNullException.ThrowIfNull(message);
-
         if (owner is null)
         {
             return false;
         }
-
         MessageBoxWindow window = new(title, message, true);
         return await window.ShowDialog<bool>(owner);
     }
 
-    private void OkClicked(
-        object? sender,
+    private void OkClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         Close(true);
     }
 
-    private void CancelClicked(
-        object? sender,
+    private void CancelClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         Close(false);

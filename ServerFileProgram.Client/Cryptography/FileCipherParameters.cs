@@ -1,5 +1,4 @@
 using ServerFileProgram.Shared.Types;
-
 using ServerFileProgram.Client.Ciphers;
 using ServerFileProgram.Client.Modes;
 using ServerFileProgram.Client.Paddings;

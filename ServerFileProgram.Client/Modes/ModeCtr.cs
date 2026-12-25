@@ -5,9 +5,7 @@ namespace ServerFileProgram.Client.Modes;
 internal static class ModeCtr
 {
     internal static byte[] Encrypt(
-        byte[] input,
-        IBlockCipher cipher,
-        byte[] iv)
+        byte[] input, IBlockCipher cipher, byte[] iv)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(cipher);
@@ -16,9 +14,7 @@ internal static class ModeCtr
     }
 
     internal static byte[] Decrypt(
-        byte[] input,
-        IBlockCipher cipher,
-        byte[] iv)
+        byte[] input, IBlockCipher cipher, byte[] iv)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(cipher);

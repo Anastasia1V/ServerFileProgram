@@ -10,7 +10,7 @@ public sealed class ClientSettings
             WriteIndented = true
         };
 
-    public string DownloadFolderPath { get; set; } = string.Empty;
+    public string DownloadFolderPath {get; set;} = string.Empty;
 
     public static string SettingsFilePath
     {
@@ -19,9 +19,7 @@ public sealed class ClientSettings
             string localPath = Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData);
             string settingsFolder = Path.Combine(
-                localPath,
-                "ServerFileProgram",
-                "Settings");
+                localPath, "ServerFileProgram", "Settings");
             return Path.Combine(settingsFolder, "settings.json");
         }
     }
@@ -32,10 +30,7 @@ public sealed class ClientSettings
         {
             string localPath = Environment.GetFolderPath(
                 Environment.SpecialFolder.LocalApplicationData);
-            return Path.Combine(
-                localPath,
-                "ServerFileProgram",
-                "Files");
+            return Path.Combine(localPath, "ServerFileProgram", "Files");
         }
     }
 
@@ -45,7 +40,6 @@ public sealed class ClientSettings
     {
         string filePath = settingsFilePath ?? SettingsFilePath;
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-
         try
         {
             if (!File.Exists(filePath))
@@ -55,47 +49,34 @@ public sealed class ClientSettings
                     DownloadFolderPath = DefaultDownloadFolderPath
                 };
             }
-
             await using FileStream stream = new(
-                filePath,
-                FileMode.Open,
-                FileAccess.Read,
-                FileShare.Read,
-                4096,
-                FileOptions.Asynchronous);
+                filePath, FileMode.Open, FileAccess.Read,
+                FileShare.Read, 4096, FileOptions.Asynchronous);
             ClientSettings? settings = await JsonSerializer
                 .DeserializeAsync<ClientSettings>(
-                    stream,
-                    JsonOptions,
-                    cancellationToken);
-
+                    stream, JsonOptions, cancellationToken);
             if (settings is null
                 || string.IsNullOrWhiteSpace(settings.DownloadFolderPath))
             {
                 throw new InvalidDataException(
                     "Файл настроек клиента содержит некорректные данные.");
             }
-
             return settings;
         }
         catch (JsonException exception)
         {
             throw new InvalidDataException(
-                "Не удалось прочитать настройки клиента.",
-                exception);
+                "Не удалось прочитать настройки клиента.", exception);
         }
-        catch (Exception exception) when (
-            exception is IOException
+        catch (Exception exception) when (exception is IOException
             || exception is UnauthorizedAccessException)
         {
             throw new IOException(
-                "Не удалось открыть файл настроек клиента.",
-                exception);
+                "Не удалось открыть файл настроек клиента.", exception);
         }
     }
 
-    public async Task SaveAsync(
-        string? settingsFilePath = null,
+    public async Task SaveAsync(string? settingsFilePath = null,
         CancellationToken cancellationToken = default)
     {
         string filePath = settingsFilePath ?? SettingsFilePath;
@@ -103,11 +84,9 @@ public sealed class ClientSettings
         ArgumentNullException.ThrowIfNull(DownloadFolderPath);
         if (string.IsNullOrWhiteSpace(DownloadFolderPath))
         {
-            throw new ArgumentException(
-                "Папка скачивания не задана.",
+            throw new ArgumentException("Папка скачивания не задана.",
                 nameof(DownloadFolderPath));
         }
-
         string fullPath = Path.GetFullPath(DownloadFolderPath);
         string? directory = Path.GetDirectoryName(filePath);
         if (string.IsNullOrWhiteSpace(directory))
@@ -115,32 +94,22 @@ public sealed class ClientSettings
             throw new InvalidOperationException(
                 "Не удалось определить папку настроек клиента.");
         }
-
         try
         {
             Directory.CreateDirectory(directory);
             await using FileStream stream = new(
-                filePath,
-                FileMode.Create,
-                FileAccess.Write,
-                FileShare.None,
-                4096,
-                FileOptions.Asynchronous);
+                filePath, FileMode.Create, FileAccess.Write,
+                FileShare.None, 4096, FileOptions.Asynchronous);
             await JsonSerializer.SerializeAsync(
-                stream,
-                new ClientSettings { DownloadFolderPath = fullPath },
-                JsonOptions,
-                cancellationToken);
+                stream, new ClientSettings {DownloadFolderPath = fullPath},
+                JsonOptions, cancellationToken);
             DownloadFolderPath = fullPath;
         }
-        catch (Exception exception) when (
-            exception is IOException
+        catch (Exception exception) when (exception is IOException
             || exception is UnauthorizedAccessException)
         {
-            throw new IOException(
-                "Не удалось сохранить настройки клиента. "
-                + "Проверьте права на запись.",
-                exception);
+            throw new IOException("Не удалось сохранить настройки клиента. "
+                + "Проверьте права на запись.", exception);
         }
     }
 }

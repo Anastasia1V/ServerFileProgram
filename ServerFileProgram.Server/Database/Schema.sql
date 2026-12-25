@@ -1,11 +1,3 @@
--- PostgreSQL schema for ServerFileProgram.
--- The relations are in 3NF:
--- 1) every table has a primary key;
--- 2) non-key columns describe only the row identified by that key;
--- 3) algorithm, mode and padding names are stored in lookup tables once.
--- stored_files contains references to those lookup tables, not repeated names.
--- app_users contains account attributes; stored_files contains file attributes.
-
 CREATE TABLE IF NOT EXISTS app_users
 (
     user_id UUID PRIMARY KEY,
@@ -63,8 +55,7 @@ ON CONFLICT (padding_mode_id) DO NOTHING;
 CREATE TABLE IF NOT EXISTS stored_files
 (
     file_id UUID PRIMARY KEY,
-    owner_id UUID NOT NULL REFERENCES app_users(user_id)
-        ON DELETE CASCADE,
+    owner_id UUID NOT NULL REFERENCES app_users(user_id) ON DELETE CASCADE,
     storage_path TEXT NOT NULL UNIQUE,
     original_name VARCHAR(255) NOT NULL,
     original_size_bytes BIGINT NOT NULL,
@@ -110,22 +101,20 @@ CREATE INDEX IF NOT EXISTS stored_files_owner_created_index
     ON stored_files (owner_id, created_at DESC);
 
 COMMENT ON TABLE stored_files IS
-    'Метаданные файлов; содержимое хранится в файловой системе '
+    'Метаданные файлов: содержимое хранится в файловой системе '
     'в виде шифротекста.';
 
 COMMENT ON COLUMN stored_files.rounds IS
-    'Для MAGENTA число раундов производно от длины ключа (6 для 16/24 байт, '
-    '8 для 32 байт); поле сохранено для выдачи метаданных. Для RC6 '
-    'число раундов выбирает пользователь. Это осознанное хранение '
-    'производного атрибута для MAGENTA.';
+    'Для MAGENTA число раундов зависит от длины ключа (6 для 16/24 байт, '
+    '8 для 32 байт), поле сохранено для выдачи метаданных. Для RC6 '
+    'число раундов выбирает пользователь.';
 
 COMMENT ON COLUMN stored_files.iv IS
     'IV для режимов CBC/PCBC/CFB/OFB/CTR/Random Delta. '
-    'Для Random Delta значение дельты (или его расположение внутри IV) — '
-    'по реализации из OK1. Для ECB — NULL';
+    'Для ECB — NULL';
 
 COMMENT ON COLUMN stored_files.original_size_bytes IS
-    'Исходный размер файла до набивки и шифрования; нужен для Zeros.';
+    'Исходный размер файла до набивки и шифрования, нужен для Zeros.';
 
 COMMENT ON COLUMN stored_files.ciphertext_size_bytes IS
     'Фактический размер сохранённого шифротекста после набивки.';

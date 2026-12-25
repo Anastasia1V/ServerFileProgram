@@ -8,8 +8,8 @@ using ServerFileProgram.Client.Cryptography;
 using ServerFileProgram.Shared.Authentication;
 using ServerFileProgram.Shared.FileOperations;
 using ServerFileProgram.Shared.Types;
-
 using ServerFileProgram.Client.Keys;
+
 namespace ServerFileProgram.Client.Views;
 
 public sealed partial class FilesView : UserControl
@@ -27,17 +27,13 @@ public sealed partial class FilesView : UserControl
 
     public event EventHandler? LogoutRequested;
 
-    public FilesView(
-        ApiClient apiClient,
-        KeysStorage keyStorage,
-        string keyFolderPath,
-        LoginResponse loginResponse)
+    public FilesView(ApiClient apiClient, KeysStorage keyStorage,
+        string keyFolderPath, LoginResponse loginResponse)
     {
         ArgumentNullException.ThrowIfNull(apiClient);
         ArgumentNullException.ThrowIfNull(keyStorage);
         ArgumentNullException.ThrowIfNull(keyFolderPath);
         ArgumentNullException.ThrowIfNull(loginResponse);
-
         InitializeComponent();
         _apiClient = apiClient;
         _keyStorage = keyStorage;
@@ -73,7 +69,6 @@ public sealed partial class FilesView : UserControl
             {
                 await _settings.SaveAsync();
             }
-
             Directory.CreateDirectory(_settings.DownloadFolderPath);
             UpdateFolderLabels();
             await _viewModel.RefreshAsync();
@@ -81,8 +76,7 @@ public sealed partial class FilesView : UserControl
         catch (Exception exception)
         {
             await ShowErrorAsync(
-                "Не удалось загрузить список файлов",
-                exception);
+                "Не удалось загрузить список файлов", exception);
         }
     }
 
@@ -94,8 +88,7 @@ public sealed partial class FilesView : UserControl
             + _settings.DownloadFolderPath;
     }
 
-    private async void RefreshClicked(
-        object? sender,
+    private async void RefreshClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         try
@@ -108,21 +101,17 @@ public sealed partial class FilesView : UserControl
         }
     }
 
-    private async void UploadClicked(
-        object? sender,
+    private async void UploadClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         try
         {
             UploadWindow uploadWindow = new(
-                _apiClient,
-                _keyStorage,
-                _viewModel.KeyFolderPath);
+                _apiClient, _keyStorage, _viewModel.KeyFolderPath);
             Window owner = GetOwner()
                 ?? throw new InvalidOperationException(
                     "Не удалось определить главное окно.");
             bool uploaded = await uploadWindow.ShowDialog<bool>(owner);
-
             if (uploaded)
             {
                 try
@@ -132,85 +121,65 @@ public sealed partial class FilesView : UserControl
                 catch (Exception exception)
                 {
                     await ShowErrorAsync(
-                        "Файл загружен, но список не обновлён",
-                        exception);
+                        "Файл загружен, но список не обновлён", exception);
                 }
             }
         }
         catch (Exception exception)
         {
-            await ShowErrorAsync("Не удалось открыть окно загрузки", exception);
+            await ShowErrorAsync(
+                "Не удалось открыть окно загрузки", exception);
         }
     }
 
-    private async void DownloadClicked(
-        object? sender,
+    private async void DownloadClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         byte[]? plaintext = null;
         byte[]? ciphertext = null;
-
         try
         {
             FileInfoResponse selectedFile = GetSelectedFile();
             DownloadResponse downloaded =
-                await _apiClient.DownloadFileAsync(
-                selectedFile.FileId);
+                await _apiClient.DownloadFileAsync(selectedFile.FileId);
             FileInfoResponse metadata = downloaded.Metadata;
             if (metadata is null)
             {
                 throw new InvalidDataException(
                     "Сервер не вернул метаданные файла.");
             }
-
             ciphertext = downloaded.Ciphertext;
             if (ciphertext is null)
             {
                 throw new InvalidDataException(
                     "Сервер не вернул шифротекст файла.");
             }
-
-            if (!CipherMapper.TryParseAlgorithm(
-                metadata.Algorithm,
-                out AlgorithmType algorithm)
-                || !CipherMapper.TryParseMode(
-                    metadata.CipherMode,
-                    out ModeType mode)
+            if (!CipherMapper.TryParseAlgorithm(metadata.Algorithm,
+                out AlgorithmType algorithm) || !CipherMapper.TryParseMode(
+                    metadata.CipherMode, out ModeType mode)
                 || !CipherMapper.TryParsePadding(
-                    metadata.PaddingMode,
-                    out PaddingType padding))
+                    metadata.PaddingMode, out PaddingType padding))
             {
                 throw new InvalidDataException(
                     "Метаданные содержат неизвестные параметры криптографии.");
             }
-
             string algorithmName = CipherMapper.ToCode(algorithm)
                 .ToLowerInvariant();
             byte[] key = await _keyStorage.LoadKeyAsync(
-                _viewModel.KeyFolderPath,
-                algorithmName,
+                _viewModel.KeyFolderPath, algorithmName,
                 metadata.KeySizeBytes);
             try
             {
-                FileCipherParameters parameters = new(
-                    algorithm,
-                    metadata.KeySizeBytes,
-                    metadata.Rounds,
-                    mode,
-                    padding);
-                plaintext = FileCipherProcessor.Decrypt(
-                    ciphertext,
-                    key,
-                    parameters,
-                    metadata.Iv,
-                    metadata.OriginalSizeBytes);
+                FileCipherParameters parameters = new(algorithm,
+                    metadata.KeySizeBytes, metadata.Rounds, mode, padding);
+                plaintext = FileCipherProcessor.Decrypt(ciphertext, key,
+                    parameters, metadata.Iv, metadata.OriginalSizeBytes);
             }
             finally
             {
                 System.Security.Cryptography.CryptographicOperations
                     .ZeroMemory(key);
             }
-
             Window owner = GetOwner()
                 ?? throw new InvalidOperationException(
                     "Не удалось определить окно для сохранения файла.");
@@ -226,18 +195,14 @@ public sealed partial class FilesView : UserControl
                     SuggestedStartLocation = downloadFolder,
                     ShowOverwritePrompt = true
                 });
-
             if (outputFile is null)
             {
                 return;
             }
-
             await using Stream outputStream = await outputFile.OpenWriteAsync();
             await outputStream.WriteAsync(plaintext);
             await outputStream.FlushAsync();
-            await MessageBoxWindow.ShowAsync(
-                owner,
-                "Файл сохранён",
+            await MessageBoxWindow.ShowAsync(owner, "Файл сохранён",
                 "Файл успешно расшифрован и сохранён.");
         }
         catch (Exception exception)
@@ -251,7 +216,6 @@ public sealed partial class FilesView : UserControl
                 System.Security.Cryptography.CryptographicOperations
                     .ZeroMemory(plaintext);
             }
-
             if (ciphertext is not null)
             {
                 System.Security.Cryptography.CryptographicOperations
@@ -260,23 +224,19 @@ public sealed partial class FilesView : UserControl
         }
     }
 
-    private async void DeleteClicked(
-        object? sender,
+    private async void DeleteClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         try
         {
             GetSelectedFile();
             bool confirmed = await MessageBoxWindow.ShowConfirmationAsync(
-                GetOwner(),
-                "Удаление файла",
+                GetOwner(), "Удаление файла",
                 "Удалить выбранный файл с сервера?");
-
             if (!confirmed)
             {
                 return;
             }
-
             await _viewModel.DeleteSelectedAsync();
         }
         catch (Exception exception)
@@ -285,36 +245,27 @@ public sealed partial class FilesView : UserControl
         }
     }
 
-    private async void ChangeFolderClicked(
-        object? sender,
+    private async void ChangeFolderClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         try
         {
-            Window owner = GetOwner()
-                ?? throw new InvalidOperationException(
-                    "Не удалось определить главное окно.");
+            Window owner = GetOwner()?? throw new InvalidOperationException(
+                "Не удалось определить главное окно.");
             IReadOnlyList<IStorageFolder> folders = await owner.StorageProvider
                 .OpenFolderPickerAsync(new FolderPickerOpenOptions
                 {
                     Title = "Выберите новую папку ключей",
                     AllowMultiple = false
                 });
-
             if (folders.Count == 0)
             {
                 return;
             }
-
             string newFolderPath = folders[0].Path.LocalPath;
-            await _viewModel.ChangeKeyFolderAsync(
-                newFolderPath,
-                _keyStorage);
+            await _viewModel.ChangeKeyFolderAsync(newFolderPath, _keyStorage);
             UpdateFolderLabels();
-
-            await MessageBoxWindow.ShowAsync(
-                owner,
-                "Папка обновлена",
+            await MessageBoxWindow.ShowAsync(owner, "Папка обновлена",
                 "Ключи скопированы, сервер обновлён, старая папка удалена.");
         }
         catch (Exception exception)
@@ -323,8 +274,7 @@ public sealed partial class FilesView : UserControl
         }
     }
 
-    private async void ChangeDownloadFolderClicked(
-        object? sender,
+    private async void ChangeDownloadFolderClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         try
@@ -338,19 +288,16 @@ public sealed partial class FilesView : UserControl
                     Title = "Выберите папку для скачивания файлов",
                     AllowMultiple = false
                 });
-
             if (folders.Count == 0)
             {
                 return;
             }
-
             string selectedPath = folders[0].Path.LocalPath;
             if (string.IsNullOrWhiteSpace(selectedPath))
             {
                 throw new InvalidOperationException(
                     "Выбрана некорректная папка.");
             }
-
             Directory.CreateDirectory(selectedPath);
             _settings.DownloadFolderPath = Path.GetFullPath(selectedPath);
             await _settings.SaveAsync();
@@ -358,14 +305,11 @@ public sealed partial class FilesView : UserControl
         }
         catch (Exception exception)
         {
-            await ShowErrorAsync(
-                "Папка скачивания не изменена",
-                exception);
+            await ShowErrorAsync("Папка скачивания не изменена", exception);
         }
     }
 
-    private void LogoutClicked(
-        object? sender,
+    private void LogoutClicked(object? sender,
         Avalonia.Interactivity.RoutedEventArgs e)
     {
         LogoutRequested?.Invoke(this, EventArgs.Empty);
@@ -380,10 +324,7 @@ public sealed partial class FilesView : UserControl
 
     private async Task ShowErrorAsync(string title, Exception exception)
     {
-        await MessageBoxWindow.ShowAsync(
-            GetOwner(),
-            title,
-            exception.Message);
+        await MessageBoxWindow.ShowAsync(GetOwner(), title, exception.Message);
     }
 
     private Window? GetOwner()

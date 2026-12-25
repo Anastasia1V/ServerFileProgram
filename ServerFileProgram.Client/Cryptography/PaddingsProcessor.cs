@@ -1,5 +1,4 @@
 using ServerFileProgram.Shared.Types;
-
 using ServerFileProgram.Client.Ciphers;
 using ServerFileProgram.Client.Modes;
 using ServerFileProgram.Client.Paddings;
@@ -12,7 +11,6 @@ public static class PaddingsProcessor
     {
         ArgumentNullException.ThrowIfNull(data);
         ValidatePadding(padding);
-
         switch (padding)
         {
             case PaddingType.Zeros:
@@ -29,13 +27,10 @@ public static class PaddingsProcessor
     }
 
     public static byte[] RemovePadding(
-        byte[] data,
-        PaddingType padding,
-        long originalSizeBytes)
+        byte[] data, PaddingType padding, long originalSizeBytes)
     {
         ArgumentNullException.ThrowIfNull(data);
         ValidatePadding(padding);
-
         switch (padding)
         {
             case PaddingType.Zeros:

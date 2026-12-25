@@ -2,8 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Markup.Xaml;
 using ServerFileProgram.Client.Api;
 using ServerFileProgram.Shared.Authentication;
-
 using ServerFileProgram.Client.Keys;
+
 namespace ServerFileProgram.Client.Views;
 
 public sealed partial class MainWindow : Window
@@ -49,9 +49,7 @@ public sealed partial class MainWindow : Window
         ShowLoginPage();
     }
 
-    private void RegistrationCompleted(
-        object? sender,
-        EventArgs eventArgs)
+    private void RegistrationCompleted(object? sender, EventArgs eventArgs)
     {
         ShowLoginPage();
     }
@@ -59,11 +57,8 @@ public sealed partial class MainWindow : Window
     private void LoginSucceeded(LoginResponse response)
     {
         ArgumentNullException.ThrowIfNull(response);
-        FilesView view = new(
-            _apiClient,
-            _keyStorage,
-            response.UserKeysPath,
-            response);
+        FilesView view = new(_apiClient, _keyStorage,
+            response.UserKeysPath, response);
         view.LogoutRequested += LogoutRequested;
         _pageHost.Content = view;
     }
